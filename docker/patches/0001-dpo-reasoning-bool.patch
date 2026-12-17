@@ -1,0 +1,15 @@
+diff --git a/src/dataset/dpo_dataset.py b/src/dataset/dpo_dataset.py
+index f624a5b..e0e66ad 100644
+--- a/src/dataset/dpo_dataset.py
++++ b/src/dataset/dpo_dataset.py
+@@ -166,8 +166,8 @@ class DPODataset(Dataset):
+         rejected_response = sources["rejected"]
+         chosen_reasoning = sources.get("chosen_reasoning")
+         rejected_reasoning = sources.get("rejected_reasoning")
+-        chosen_has_reasoning = isinstance(chosen_reasoning, str) and chosen_reasoning.strip()
+-        rejected_has_reasoning = isinstance(rejected_reasoning, str) and rejected_reasoning.strip()
++        chosen_has_reasoning = bool(isinstance(chosen_reasoning, str) and chosen_reasoning.strip())
++        rejected_has_reasoning = bool(isinstance(rejected_reasoning, str) and rejected_reasoning.strip())
+         if self.data_args.enable_reasoning and chosen_has_reasoning != rejected_has_reasoning:
+             raise ValueError(
+                 "Each DPO sample must provide both `chosen_reasoning` and `rejected_reasoning`, or neither of them."

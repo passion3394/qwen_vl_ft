@@ -1,0 +1,4 @@
+data/*
+!data/prepare_datasets.py
+*.md
+**/__pycache__

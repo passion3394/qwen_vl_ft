@@ -1,0 +1,53 @@
+diff --git a/src/train/train_grpo.py b/src/train/train_grpo.py
+index b5836ae..c68658d 100644
+--- a/src/train/train_grpo.py
++++ b/src/train/train_grpo.py
+@@ -213,6 +213,22 @@ def train():
+         peft_config=peft_config,
+     )
+ 
++    if training_args.lora_enable:
++        # TRL wraps the model with get_peft_model inside GRPOTrainer, which freezes every
++        # non-adapter parameter. train_sft.py / train_dpo.py re-enable the vision tower and the
++        # merger after wrapping; do the same here, otherwise --freeze_vision_tower False and
++        # --freeze_merger False are silently ignored with LoRA.
++        n_reenabled = 0
++        for name, param in trainer.model.named_parameters():
++            if "lora_" in name or param.requires_grad:
++                continue
++            if (not training_args.freeze_vision_tower and "visual" in name) or (
++                not training_args.freeze_merger and "merger" in name
++            ):
++                param.requires_grad = True
++                n_reenabled += 1
++        rank0_print(f"Re-enabled {n_reenabled} vision tower / merger parameter tensors after PEFT wrapping.")
++
+     if list(pathlib.Path(training_args.output_dir).glob("checkpoint-*")):
+         trainer.train(resume_from_checkpoint=True)
+     else:
+@@ -223,17 +239,22 @@ def train():
+     model.config.use_cache = True
+     
+     if training_args.lora_enable:
++        # LoRA is applied by TRL inside GRPOTrainer (peft_config=...), so the PeftModel is
++        # trainer.model, not the local `model`. Saving the local model writes the adapter as
++        # model.safetensors without adapter_config.json, and merge_lora_weights.py then loads it
++        # as a full model with every base weight missing.
++        peft_model = trainer.model
+         state_dict = get_peft_state_maybe_zero_3(
+-            model.named_parameters(), training_args.lora_bias
++            peft_model.named_parameters(), training_args.lora_bias
+         )
+ 
+         non_lora_state_dict = get_peft_state_non_lora_maybe_zero_3(
+-            model.named_parameters(), require_grad_only=False
++            peft_model.named_parameters(), require_grad_only=True
+         )
+ 
+         if local_rank == 0 or local_rank == -1:
+             model.config.save_pretrained(training_args.output_dir)
+-            model.save_pretrained(training_args.output_dir, state_dict=state_dict)
++            peft_model.save_pretrained(training_args.output_dir, state_dict=state_dict)
+             processor.save_pretrained(training_args.output_dir)
+             torch.save(non_lora_state_dict, os.path.join(training_args.output_dir, "non_lora_state_dict.bin"))
+     else:
