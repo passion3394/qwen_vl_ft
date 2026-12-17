@@ -4,7 +4,8 @@
 # 用工作副本里的 run/、tools/（只读挂到容器的 /opt/qwen_vl_ft_src），输出在 $CACHE/run_check/。
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
-IMG="${IMG:-micr.cloud.mioffice.cn/hdmap-namespace/vllm/vllm-openai:0.11.0_3-qwenvlft-v1}"
+[ -f "$HERE/docker/image.env" ] && source "$HERE/docker/image.env"   # 镜像名，格式见 docker/image.env.example
+IMG="${IMG:-${IMAGE:?没有设置镜像名：cp docker/image.env.example docker/image.env 后填写，或 IMG=... bash $0}}"
 DATA="${DATA:-/data/datasets}"
 MODELS="${MODELS:-/data/models}"
 CACHE="${CACHE:-/data/qwenvl_cache}"

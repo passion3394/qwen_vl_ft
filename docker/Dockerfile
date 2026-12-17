@@ -4,7 +4,8 @@
 # 仓库要求 transformers 5.3.0，与 vLLM 0.11 不兼容，所以训练环境装在 /opt/qwenvl 这个 venv 里，
 # 安装步骤见 docker/install_train_env.sh（服务器换不了镜像时，也可以在现有容器里直接运行这个脚本）。
 # PATH 里 venv 在前：python / pip / deepspeed 都是训练环境；vLLM 仍可用 /usr/bin/python3 -m vllm... 或 vllm 命令。
-ARG BASE_IMAGE=micr.cloud.mioffice.cn/hdmap-namespace/vllm/vllm-openai:0.11.0_3
+# 基础镜像名由 docker/build.sh 从 docker/image.env 读出后传入（--build-arg BASE_IMAGE=...），这里的默认值只是占位
+ARG BASE_IMAGE=registry.example.com/your-namespace/vllm/vllm-openai:0.11.0_3
 FROM ${BASE_IMAGE}
 
 ARG PIP_INDEX_URL=https://pypi.org/simple

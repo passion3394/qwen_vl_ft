@@ -7,7 +7,8 @@
 # PRE_CMD 可以在测试前执行一条命令（例如临时 pip install），用于排查问题。
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
-IMG="${IMG:-micr.cloud.mioffice.cn/hdmap-namespace/vllm/vllm-openai:0.11.0_3-qwenvlft-v1}"
+[ -f "$HERE/docker/image.env" ] && source "$HERE/docker/image.env"   # 镜像名，格式见 docker/image.env.example
+IMG="${IMG:-${IMAGE:?没有设置镜像名：cp docker/image.env.example docker/image.env 后填写，或 IMG=... bash $0}}"
 DATA="${DATA:-/data/datasets}"
 MODELS="${MODELS:-/data/models}"
 CACHE="${CACHE:-/data/qwenvl_cache}"

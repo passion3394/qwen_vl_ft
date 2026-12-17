@@ -16,5 +16,6 @@ bash tests/run_smoke_docker.sh grpo_zero3_orig         # 对照：原 GRPO 入�
 bash tests/check_run_scripts.sh                        # run/ 下的示例脚本，结果在 $CACHE/run_check/summary.txt
 ```
 
+镜像名从 `docker/image.env` 读（不入库；`cp docker/image.env.example docker/image.env` 后填写），也可以用 `IMG=<镜像名>` 指定。
 `merge_lora`、`eval_generate`、`webui` 依赖 `sft_lora` 的输出，`merge_lora_grpo` 依赖 `grpo_lora_reasoning` 的输出。
 单卡 24 GB 放不下 0.8B 全参 ZeRO-2 的优化器状态，所以 `sft_zero2`、`grpo`、`grpo_video` 冻结了语言模型，`dpo_video` 用 LoRA；8 卡时没有这个限制。

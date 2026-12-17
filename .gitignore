@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 # 每台机器自己的路径配置（从 run/env.local.sh.example 复制）
 run/env.local.sh
+docker/image.env
